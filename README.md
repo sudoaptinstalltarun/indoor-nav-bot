@@ -10,14 +10,9 @@ Based on [joshnewans/articubot_one](https://github.com/joshnewans/articubot_one)
 
 | Branch | Use it for |
 |---|---|
-| `main` | **Simulation** on a laptop or PC (Gazebo, SLAM, localization, Nav2) |
-| `hardware` | **The real robot**: everything in `main`, plus the ESP32 firmware, the serial port config and the encoder settings |
+| `main` | **The robot package**: simulation and real robot. Use it on the laptop and the Raspberry Pi |
+| `hardware` | **Firmware only**: `esp32` (current) and `arduino` (used before the ESP32) |
 
-```bash
-git switch main        # simulation
-git switch hardware    # real robot
-```
-Rebuild after every switch (see [Build](#3-build)).
 
 ---
 
@@ -33,13 +28,13 @@ Rebuild after every switch (see [Build](#3-build)).
 | `config/my_controllers.yaml`, `description/robot_core.xacro` | Wheel radius 0.0325 m, separation 0.1785 m | Real robot geometry |
 | `config/sim.rviz` | New RViz config | RobotModel and Map displays with Transient Local durability |
 | `worlds/maze.world` | New maze world | Used for mapping and navigation tests |
-| *(hardware)* `description/ros2_control.xacro` | ESP32 serial port by-path, `enc_counts_per_rev` 1556 | Real hardware |
-| *(hardware)* `launch/rplidar.launch.py` | Lidar serial port by-path, `serial_baudrate` 115200 | Two CP2102 devices share the same serial number, so by-id names collide |
-| *(hardware)* `firmware/` | ESP32 and Arduino ROSArduinoBridge firmware | Motor and encoder bridge |
+| `description/ros2_control.xacro` | ESP32 serial port by-path, `enc_counts_per_rev` 1556 | Real hardware |
+| `launch/rplidar.launch.py` | Lidar serial port by-path, `serial_baudrate` 115200 | Two CP2102 devices share the same serial number, so by-id names collide |
+| `hardware` branch | ESP32 and Arduino ROSArduinoBridge firmware | Motor and encoder bridge |
 
 ---
 
-## Hardware (on the `hardware` branch)
+## Hardware
 
 | Part | Model |
 |---|---|
@@ -117,7 +112,7 @@ source install/setup.bash
 **Raspberry Pi (real robot):**
 ```bash
 mkdir -p ~/robot_ws/src && cd ~/robot_ws/src
-git clone -b hardware https://github.com/sudoaptinstalltarun/indoor-nav-bot.git articubot_one
+git clone -b main https://github.com/sudoaptinstalltarun/indoor-nav-bot.git articubot_one
 git clone -b humble https://github.com/joshnewans/diffdrive_arduino.git
 cd ~/robot_ws
 rosdep install --from-paths src --ignore-src -r -y
@@ -134,7 +129,7 @@ echo "source ~/robot_ws/install/setup.bash" >> ~/.bashrc
 
 ---
 
-## 4. Simulation (`main` branch)
+## 4. Simulation
 
 Run every command from `~/robot_ws`, each in its own terminal.
 
@@ -193,14 +188,14 @@ Wait for "Managed nodes are active", then send a goal with **2D Goal Pose** in R
 
 ---
 
-## 5. Real robot (`hardware` branch)
+## 5. Real robot
 
 ### 5.1 Flash the ESP32
-1. Open `firmware/esp32/ROSArduinoBridge/ROSArduinoBridge.ino` in Arduino IDE. The folder name must stay `ROSArduinoBridge`.
+1. Download the `hardware` branch and open `esp32/ROSArduinoBridge/ROSArduinoBridge.ino` in Arduino IDE. The folder name must stay `ROSArduinoBridge`.
 2. Board: **ESP32 Dev Module**. Install the "esp32 by Espressif" board package first if you don't have it.
 3. Upload. Then open the Serial Monitor at **57600 baud** with line ending **Carriage return**. Type `e` and you should get two encoder counts back, for example `0 0`.
 
-The Arduino Nano/Uno version (used before the ESP32) is in `firmware/arduino/ROSArduinoBridge/`.
+The Arduino Nano/Uno version (used before the ESP32) is in `arduino/ROSArduinoBridge/` on the same branch.
 
 ### 5.2 USB ports
 The ESP32 and the RPLidar both use CP2102 USB chips with the same serial number, so the config uses **by-path** names. These are tied to the **physical USB socket**:
@@ -264,4 +259,4 @@ SLAM, localization and Nav2 are tested in simulation only so far. On the real ro
 - [ros_arduino_bridge](https://github.com/hbrobotics/ros_arduino_bridge) (ROSArduinoBridge firmware)
 - Ported to ROS 2 Jazzy, with ESP32 support added, by Tarun Kumar ([@sudoaptinstalltarun](https://github.com/sudoaptinstalltarun))
 
-articubot_one has no license file, but its README invites people to make their own copy. The ROSArduinoBridge firmware is BSD-licensed (see `firmware/LICENSE` on the `hardware` branch).
+articubot_one has no license file, but its README invites people to make their own copy. The ROSArduinoBridge firmware is BSD-licensed (see `esp32/ROSArduinoBridge/LICENSE` on the `hardware` branch).
