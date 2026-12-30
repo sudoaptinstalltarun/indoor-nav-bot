@@ -2,7 +2,7 @@
 
 An indoor autonomous navigation robot on **ROS 2 Jazzy** (Ubuntu 24.04): Gazebo simulation, SLAM with `slam_toolbox`, localization, and autonomous navigation with Nav2. The real robot runs on a Raspberry Pi with an ESP32 motor/encoder bridge.
 
-Based on [joshnewans/articubot_one](https://github.com/joshnewans/articubot_one) (the `new_gazebo` branch, written for Humble) and ported to Jazzy. Credit to Josh Newans / Articulated Robotics for the original package and the [tutorial series](https://articulatedrobotics.xyz/tutorials/mobile-robot/project-overview).
+Based on [joshnewans/articubot_one](https://github.com/joshnewans/articubot_one) (the `new_gazebo` branch: the Humble version with its simulation moved to new Gazebo) and ported to Jazzy. Credit to Josh Newans / Articulated Robotics for the original package and the [tutorial series](https://articulatedrobotics.xyz/tutorials/mobile-robot/project-overview).
 
 ---
 
@@ -167,7 +167,7 @@ Drive around the whole area, then in RViz open **Panels → Add New Panel → Sl
 - **Save Map** → `my_map_save` (creates `.pgm` + `.yaml`, used by AMCL)
 - **Serialize Map** → `my_map_serial` (creates `.data` + `.posegraph`, used by slam_toolbox localization)
 
-The files are saved in the folder RViz was started from. Stop SLAM before you localize.
+The files are saved in the folder slam_toolbox was started from. Stop SLAM before you localize.
 
 ### 4.5 Localization (choose one method)
 
@@ -206,8 +206,8 @@ The Arduino Nano/Uno version (used before the ESP32) is in `firmware/arduino/ROS
 The ESP32 and the RPLidar both use CP2102 USB chips with the same serial number, so the config uses **by-path** names. These are tied to the **physical USB socket**:
 | Device | Pi USB socket | Path |
 |---|---|---|
-| ESP32 | port **1.2** | `/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.2:1.0-port0` |
-| Lidar | port **1.1** | `/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.1:1.0-port0` |
+| ESP32 | port **1.2** (lower blue) | `/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.2:1.0-port0` |
+| Lidar | port **1.1** (upper blue) | `/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.1:1.0-port0` |
 
 Check where each device is with `ls -l /dev/serial/by-path/`. If a device shows up on a different port, move its plug to the correct socket, or update `description/ros2_control.xacro` / `launch/rplidar.launch.py`.
 
@@ -239,7 +239,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 For the first run, put the robot on a stand with its wheels off the ground, and press `z` a few times in teleop to lower the speed.
 
-SLAM, localization and Nav2 work the same as in the simulation, but with `use_sim_time:=false`.
+SLAM, localization and Nav2 are tested in simulation only so far. On the real robot, run the same commands with `use_sim_time:=false`.
 
 ---
 
@@ -264,4 +264,4 @@ SLAM, localization and Nav2 work the same as in the simulation, but with `use_si
 - [ros_arduino_bridge](https://github.com/hbrobotics/ros_arduino_bridge) (ROSArduinoBridge firmware)
 - Ported to ROS 2 Jazzy, with ESP32 support added, by Tarun Kumar ([@sudoaptinstalltarun](https://github.com/sudoaptinstalltarun))
 
-See the original repository's `LICENSE` for license terms.
+articubot_one has no license file, but its README invites people to make their own copy. The ROSArduinoBridge firmware is BSD-licensed (see `firmware/LICENSE` on the `hardware` branch).
